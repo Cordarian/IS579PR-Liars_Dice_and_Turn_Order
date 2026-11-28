@@ -43,6 +43,12 @@ class Players:
 			elif not isinstance(value, bool):
 				raise TypeError(f'{strategy} must either be True or False')
 		
+		if strategies['challenge_threshold'] == -1 and strategies['preemptive_challenge'] == True:
+			raise ValueError('challenge_threshold cannot be -1 when using preemptive_challenge, as it relies on non-random behavior')
+		
+		if strategies['challenge_threshold'] == -1 and strategies['situational_aggression'] == True:
+			raise ValueError('challenge_threshold cannot be -1 when using situational_aggression, as it relies on non-random behavior')
+		
 		# Initialize instance attributes and update class attributes
 		self.name = str(name)
 		self.hand_size = starting_hand_size
@@ -107,7 +113,7 @@ class Players:
 			# If not resetting round order, just copies player_list
 			updated_player_list = player_list[:]
 		
-		if GameRules.sudden_death:
+		if GameRules.loss_penalty == 'Player elimination':
 			# Removes a losing player from the round instead of losing a die
 			Players.total_dice -= self.hand_size  # Remove player's dice from total_dice
 			self.hand_size = 0  # Prevents player from rolling dice when not in a round
@@ -163,25 +169,31 @@ class GameRules:
 	A class to set basic rules of operation for the game
 	"""
 	randomize_order = False
-	sudden_death = True
+	loss_penalty = 'Player elimination'
 	reset_round_order = False
 	
-	def __init__(self, randomize_order=False, sudden_death=True, reset_round_order=False):
+	def __init__(self, randomize_order=False, loss_penalty='Player elimination', reset_round_order=False):
 		"""
 		Constructs all necessary attributes for the game
 		Args:
 			randomize_order (bool): Whether to randomize the turn order of each game
-			sudden_death (bool): Whether players are immediately removed from the game when losing a challenge (True) or just lose a die (False)
+			loss_penalty (str): Penalty players experience for losing a challenge. Options are:
+				- 'Player elimination': Players are immediately removed from the game
+				- 'Lost die': Players lose a single die from their hand, but continue to play. Players are removed from the game when they lose all
+				their dice
 			reset_round_order (bool): Whether the loser of a challenge should start the next round
 		"""
 		# Input validation
-		for rule, value in {'randomize_order': randomize_order, 'sudden_death': sudden_death, 'reset_round_order': reset_round_order}.items():
+		for rule, value in {'randomize_order': randomize_order, 'reset_round_order': reset_round_order}.items():
 			if not isinstance(value, bool):
 				raise TypeError(f'{rule} must either be True or False')
 		
+		if loss_penalty not in ['Player elimination', 'Lost die']:
+			raise ValueError('loss_penalty must either be "Player elimination" or "Lost die"')
+		
 		# Initialize class attributes
 		GameRules.randomize_order = randomize_order
-		GameRules.sudden_death = sudden_death
+		GameRules.loss_penalty = loss_penalty
 		GameRules.reset_round_order = reset_round_order
 
 
@@ -288,7 +300,7 @@ class Record:
 		# Add challenge to game_log
 		cls.update_game_log(challenger, 'challenges', challengee)
 		
-		if GameRules.sudden_death:
+		if GameRules.loss_penalty == 'Player elimination':
 			loss_effect = 'is out of the game\n'
 		else:
 			loss_effect = 'loses a die\n'
@@ -333,14 +345,14 @@ class Record:
 		# Calculate in/valid challenge sums and success rate
 		valid_sum = df['Valid'].sum()
 		invalid_sum = df['Invalid'].sum()
-		valid_rate = valid_sum / (valid_sum + invalid_sum)
+		net_success_rate = valid_sum - invalid_sum
 		
 		# Combine columns into one dataframe
-		df = pd.concat([valid_sum, invalid_sum, valid_rate], axis=1)
-		df.columns = ['Valid Challenges', 'Invalid Challenges', 'Valid Challenge Rate']
+		df = pd.concat([valid_sum, invalid_sum, net_success_rate], axis=1)
+		df.columns = ['Valid Challenges', 'Invalid Challenges', 'Net Successful Challenges']
 		
 		# Display results
-		display(df.sort_values(by='Valid Challenge Rate', ascending=False))
+		display(df.sort_values(by='Net Successful Challenges', ascending=False))
 	
 	@classmethod
 	def print_win_rates(cls):

@@ -262,7 +262,6 @@ def adjust_aggression(believable_dice_count: int, current_player: Players, own_b
 
 	Returns: int: The adjusted believable dice count
 	"""
-	
 	# Gets the number of dice current_player has and their location in the active_player list
 	own_hand_size = current_player.hand_size
 	current_index = Players.active_players.index(current_player)
@@ -270,6 +269,7 @@ def adjust_aggression(believable_dice_count: int, current_player: Players, own_b
 	if own_bid:
 		# Gets the number of dice the next player has in their hand
 		opponent_hand_size = Players.active_players[(current_index + 1) % len(Players.active_players)].hand_size
+	
 	else:
 		# Gets the number of dice the previous player has in their hand
 		opponent_hand_size = Players.active_players[current_index - 1].hand_size

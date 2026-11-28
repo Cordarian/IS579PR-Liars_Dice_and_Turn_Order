@@ -70,6 +70,7 @@ def reset_players(dice_count: int):
 		player.reset_player(dice_count)
 
 
+# noinspection bad-argument-type
 def play_round():
 	"""
 	Simulates one game round, with players making bids until someone challenges by calling 'Liar'
@@ -174,9 +175,9 @@ if __name__ == '__main__':
 	GameRules(
 			randomize_order=False,
 			reset_round_order=False,
-			sudden_death=False)
+			loss_penalty='Lost die')
 	
-	play_tournament(num_games, num_players, num_dice, player_strategies, print_by='Line')
+	play_tournament(num_games, num_players, num_dice, player_strategies, print_by='Silent')
 	
 	Record.plot_win_rates()
 	Record.print_win_rates()
