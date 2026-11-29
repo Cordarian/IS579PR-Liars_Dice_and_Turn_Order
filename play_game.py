@@ -164,13 +164,13 @@ if __name__ == '__main__':
 		if i == 0:
 			player_strategies.append(package_strategies(
 					logical_bid=False,
-					challenge_threshold=-1,
+					challenge_threshold=17,
 					preemptive_challenge=False,
 					situational_aggression=False))
 		else:
 			player_strategies.append(package_strategies(
 					logical_bid=False,
-					challenge_threshold=17,
+					challenge_threshold=-1,
 					preemptive_challenge=False,
 					situational_aggression=False))
 	
@@ -181,5 +181,5 @@ if __name__ == '__main__':
 	
 	play_tournament(num_games, num_players, num_dice, player_strategies, print_by='Silent')
 	
-	# Record.plot_win_rates()
+	Record.plot_win_rates()
 	Record.print_win_rates()

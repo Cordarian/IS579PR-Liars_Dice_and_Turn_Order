@@ -386,10 +386,10 @@ class Record:
 		
 		# Combine columns into one dataframe
 		df = pd.concat([valid_sum, invalid_sum, net_success_rate], axis=1)
-		df.columns = ['Valid Challenges', 'Invalid Challenges', 'Net Successful Challenges']
+		df.columns = ['Valid challenges', 'Invalid challenges', 'Net successful challenges']
 		
 		# Display results
-		display(df.sort_values(by='Net Successful Challenges', ascending=False))
+		display(df.sort_values(by='Net successful challenges', ascending=False))
 	
 	@classmethod
 	def print_win_rates(cls, silent=False):
@@ -407,13 +407,13 @@ class Record:
 		
 		# Calculate win rate for all games played
 		game_count = df.sum().iloc[0]
-		df['Win Rate'] = df['Wins'] / game_count
+		df['Win rate'] = df['Wins'] / game_count
 		
 		# Returns or displays results
 		if silent:
 			return df.sort_index()
 		else:
-			return display(df.sort_values('Win Rate', ascending=False))
+			return display(df.sort_values('Win rate', ascending=False))
 	
 	@classmethod
 	def plot_win_rates(cls):
@@ -463,7 +463,7 @@ class Record:
 		plt.show()
 		
 		# Display results
-		threshold_df = pd.DataFrame(Record.optimal_threshold_results.items(), columns=['Challenge Threshold', 'Win Rate'])
-		threshold_df = threshold_df.sort_values(by='Win Rate', ascending=False)
-		threshold_df['Challenge Threshold'] = threshold_df['Challenge Threshold'].astype(str) + '%'  # Add percent sign
+		threshold_df = pd.DataFrame(Record.optimal_threshold_results.items(), columns=['Challenge threshold', 'Win rate'])
+		threshold_df = threshold_df.sort_values(by='Win rate', ascending=False)
+		threshold_df['Challenge threshold'] = threshold_df['Challenge threshold'].astype(str) + '%'  # Add percent sign
 		display(threshold_df)
