@@ -4,12 +4,16 @@ IS 597PR Final Project: Analyzing the Effect of Player Positioning on Liar’s D
 Contains Players, GameRules, and Record classes used to simulate liar's dice.
 
 """
-import random
-import pandas as pd
-import matplotlib.pyplot as plt
+from collections import Counter
 from IPython.display import display
+import functools
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import random
 
 
+@functools.total_ordering
 class Players:
 	"""
 	A class to represent each player in the game
@@ -70,6 +74,16 @@ class Players:
 		Returns: str: The player's name
 		"""
 		return self.name
+	
+	def __lt__(self, other: Players) -> bool:
+		"""
+		Allows comparison/alphabetization of Players instances by name.
+		Args:
+			other (Players): Another Players instance to compare against
+
+		Returns: bool: True if self's name is earlier in the alphabet than other.name, otherwise False
+		"""
+		return self.name < other.name
 	
 	@classmethod
 	def roll_dice(cls, player_list: list):
@@ -208,6 +222,7 @@ class Record:
 	bid_history = []  # Record of bids
 	challenge_history = []  # Record of challenge results
 	win_history = pd.DataFrame()  # Record of games won by each player
+	optimal_threshold_results = {}  # Record of Alice's win rate at different challenge thresholds across tournaments
 	print_by = 'Silent'  # Print method for the game_log
 	
 	def __init__(self, print_by: str = 'Silent'):
@@ -273,6 +288,28 @@ class Record:
 		
 		# Add roll to game_log
 		cls.update_game_log(name, 'rolled', dice_roll)
+	
+	@classmethod
+	def print_roll_distribution(cls):
+		"""
+		Print roll distribution of die faces
+		"""
+		face_totals = Counter()
+		
+		# Add die faces from each roll to face_totals
+		for roll in Record.roll_history:
+			face_counts = roll[1]
+			for face, quantity in face_counts.items():
+				face_totals[face] += quantity
+		
+		# Create DataFrame
+		df = pd.DataFrame(sorted(face_totals.items()), columns=['Die face', 'Occurrence'])
+		
+		# Add occurrence rate column
+		df['Occurrence rate'] = df['Occurrence'] / face_totals.total()
+		pd.options.display.float_format = '{:.2%}'.format  # Format as percent
+		
+		display(df)  # Display results
 	
 	@classmethod
 	def update_bid_history(cls, player: Players, bid: dict):
@@ -355,9 +392,13 @@ class Record:
 		display(df.sort_values(by='Net Successful Challenges', ascending=False))
 	
 	@classmethod
-	def print_win_rates(cls):
+	def print_win_rates(cls, silent=False):
 		"""
 		Print each player's win history
+		Args:
+			silent (bool): Whether to suppress displaying the results. Results are suppressed when running plot_optimal_threshold()
+
+		Returns: DataFrame of results
 		"""
 		# Get final win tally
 		df = Record.win_history.tail(1).transpose()
@@ -368,8 +409,11 @@ class Record:
 		game_count = df.sum().iloc[0]
 		df['Win Rate'] = df['Wins'] / game_count
 		
-		# Display results
-		display(df.sort_values('Win Rate', ascending=False))
+		# Returns or displays results
+		if silent:
+			return df.sort_index()
+		else:
+			return display(df.sort_values('Win Rate', ascending=False))
 	
 	@classmethod
 	def plot_win_rates(cls):
@@ -382,7 +426,44 @@ class Record:
 		win_rates = df.div(df.index, axis='index')
 		
 		# Plot results
-		win_rates.plot(title="Player Win Rates")
-		plt.xlabel("Number of Games")
-		plt.ylabel("Win Rate")
+		win_rates.plot(title='Player Win Rates')
+		plt.xlabel('Number of Games')
+		plt.ylabel('Win Rate')
 		plt.show()
+	
+	@classmethod
+	def update_optimal_threshold_results(cls, test_threshold: int):
+		"""
+		Add Alice's win rate for a tournament to optimal_threshold_results
+		Args:
+			test_threshold (int): The challenge_threshold being tested for the current tournament
+		"""
+		# Get tournament win rates without printing to stdout
+		tournament_results = Record.print_win_rates(silent=True)
+		# Save Alice's win rate in optimal_threshold_results
+		Record.optimal_threshold_results[test_threshold] = tournament_results.iat[0, 1]
+	
+	@classmethod
+	def plot_optimal_threshold(cls):
+		"""
+		Plots and displays optimal challenge threshold results for multiple tournaments.
+		"""
+		# Unpack results into two tuples
+		# Ref: https://stackoverflow.com/questions/37266341/plotting-a-python-dict-in-order-of-key-values
+		test_percent, win_rate = zip(*Record.optimal_threshold_results.items())
+		
+		# Plot results
+		plt.plot(test_percent, win_rate)
+		ax = plt.gca()
+		ax.set_ylim(0, 1)
+		plt.xticks((np.arange(0, 101, 10)))
+		plt.title('Threshold Optimization Results')
+		plt.xlabel('Challenge Threshold (%)')
+		plt.ylabel('Win Rate')
+		plt.show()
+		
+		# Display results
+		threshold_df = pd.DataFrame(Record.optimal_threshold_results.items(), columns=['Challenge Threshold', 'Win Rate'])
+		threshold_df = threshold_df.sort_values(by='Win Rate', ascending=False)
+		threshold_df['Challenge Threshold'] = threshold_df['Challenge Threshold'].astype(str) + '%'  # Add percent sign
+		display(threshold_df)

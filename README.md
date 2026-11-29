@@ -30,7 +30,7 @@ Contents
     * [Situational Aggression](#situational-aggression)
   * [Revisiting Turn Order Advantage](#revisiting-turn-order-advantage)
   * [Conclusion](#conclusion)
-  * [Limitations and Future Scope](#limitations-and-future-scope)
+  * [Limitations](#limitations)
   * [Library Dependencies](#library-dependencies)
   * [References](#references)
 <!-- TOC -->
@@ -122,7 +122,7 @@ TODO
 
 TODO
 
-## Limitations and Future Scope
+## Limitations
 
 TODO
 
@@ -132,8 +132,8 @@ TODO
 
 - IPython.display
 - Matplotlib.pyplot
+- NumPy
 - Pandas
-- Random
 
 ## References
 
