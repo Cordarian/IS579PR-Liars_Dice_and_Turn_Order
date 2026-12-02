@@ -153,7 +153,7 @@ def play_tournament(game_count: int, player_count: int, dice_count: int, strateg
 		play_game(dice_count)
 
 
-if __name__ == '__main REMOVE __':
+if __name__ == '__main__':
 	num_games = 200
 	num_players = 5
 	num_dice = 5
