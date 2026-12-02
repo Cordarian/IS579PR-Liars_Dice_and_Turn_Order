@@ -11,8 +11,6 @@ https://github.com/Yena830/Liars_dice_IS597PR
 from player_actions import *
 
 
-# TODO: Add doctests throughout module
-
 def initialize_players(player_count: int, dice_count: int, strategies: list):
 	"""
 	Creates instances of the Players class to use in game simulations
@@ -141,8 +139,10 @@ def play_tournament(game_count: int, player_count: int, dice_count: int, strateg
 	# Input validation
 	if game_count < 1:
 		raise ValueError("Game count must be at least 1")
-	if player_count < 2 or dice_count <= 0:
-		raise ValueError("Game must include at least 2 players with 1 or more dice")
+	if player_count < 2 or player_count > 10:
+		raise ValueError("Player count must be between 2 and 10")
+	if dice_count <= 0:
+		raise ValueError("Dice count must be at least 1")
 	
 	# Create Players instances
 	initialize_players(player_count, dice_count, strategies)
@@ -153,7 +153,7 @@ def play_tournament(game_count: int, player_count: int, dice_count: int, strateg
 		play_game(dice_count)
 
 
-if __name__ == '__main__':
+if __name__ == '__main REMOVE __':
 	num_games = 200
 	num_players = 5
 	num_dice = 5

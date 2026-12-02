@@ -113,6 +113,24 @@ def generate_bid(this_player: Players, previous_bid: dict[str, int] | None) -> d
 	Returns:
 		dict: A bid in the format {'Quantity', 'Face'}
 		str: The string 'Liar' if no further bids are possible
+		
+	>>> from play_game import *
+	>>> Players.delete_all_players() # Clears players from other doctests
+	>>> a_player = Players('Alice', 5, package_strategies(logical_bid=True))
+	
+	>>> a_player.my_faces = {6: 5}
+	>>> generate_bid(a_player, {'Quantity': 5, 'Face': 6})
+	'Liar'
+	
+	>>> generate_bid(a_player, {'Quantity': 5, 'Face': 5})
+	{'Quantity': 5, 'Face': 6}
+	
+	>>> generate_bid(a_player, {'Quantity': 4, 'Face': 6})
+	{'Quantity': 5, 'Face': 6}
+	
+	>>> a_player.my_faces = {3: 4, 5:1}
+	>>> generate_bid(a_player, {'Quantity': 5, 'Face': 4})
+	{'Quantity': 5, 'Face': 5}
 	"""
 	# Gets the die face(s) the player has the most of in their hand and what quantity they have of those face(s)
 	max_known_quantity = int(max(this_player.my_faces.values()))
@@ -214,6 +232,18 @@ def evaluate_bid(bid: dict[str, int], current_player: Players, own_bid=False) ->
 	Returns:
 		dict: If not challenging, returns the bid unchanged
 		str: If challenging, returns the string 'Liar'
+		
+	>>> from play_game import *
+	>>> Players.delete_all_players() # Clears players from other doctests
+	>>> a_player = Players('Alice', 1, package_strategies(challenge_threshold=50))
+	>>> a_player.my_faces = {1: 1, 6: 0}
+	>>> b_player = Players('Bob', 4, package_strategies())
+	
+	>>> evaluate_bid({'Quantity': 3, 'Face': 1}, a_player)
+	{'Quantity': 3, 'Face': 1}
+	
+	>>> evaluate_bid({'Quantity': 3, 'Face': 6}, a_player)
+	'Liar'
 	"""
 	bid_quantity, bid_face = bid.values()
 	own_roll = current_player.my_faces
@@ -222,8 +252,8 @@ def evaluate_bid(bid: dict[str, int], current_player: Players, own_bid=False) ->
 	# Get count of bid_face that would have to be in other players' hands for the bid to be true
 	remaining_bid_quantity = bid_quantity - own_roll[bid_face]
 	
-	# Calculates the number of dice in other players' hands the current player is willing to believe are a given face based on the player's
-	# challenge_threshold
+	# Calculates count of dice in other players' hands the current player is willing to believe are a given face
+	# based on the player's challenge_threshold
 	threshold_percent = current_player.challenge_threshold / 100
 	believable_remaining_quantity = unknown_dice_count * threshold_percent
 	
@@ -261,6 +291,17 @@ def adjust_aggression(believable_dice_count: int, current_player: Players, own_b
 		bid of the previous player
 
 	Returns: int: The adjusted believable dice count
+	
+	>>> from play_game import *
+	>>> a_player = Players('Alice', 1, package_strategies())
+	>>> b_player = Players('Bob', 3, package_strategies())
+	>>> c_player = Players('Charlie', 5, package_strategies())
+	
+	>>> adjust_aggression(4, b_player, False)
+	2
+	
+	>>> adjust_aggression(4, b_player, True)
+	6
 	"""
 	# Gets the number of dice current_player has and their location in the active_player list
 	own_hand_size = current_player.hand_size
@@ -289,6 +330,23 @@ def call_liar(challenged_bid: dict[str, int], previous_player: Players, current_
 		previous_player (Players): The player being challenged
 		current_player (Players): The player who initiated the challenge
 		player_list (list): The active players in the game
+		
+	>>> from play_game import *
+	>>> Players.delete_all_players() # Clears players from other doctests
+	>>> a_player = Players('Alice', 5, package_strategies())
+	>>> b_player = Players('Bob', 5, package_strategies())
+	>>> active_players = [a_player, b_player]
+	>>> Players.total_faces = {1: 5, 2: 4, 3: 1}
+	
+	>>> bid = {'Quantity': 5, 'Face': 1}
+	>>> call_liar(bid, a_player, b_player, active_players)
+	>>> print(Record.challenge_history[-1])
+	{'Challenger': 'Bob', 'Challengee': 'Alice', 'Valid': 0, 'Invalid': 1}
+	
+	>>> bid = {'Quantity': 5, 'Face': 2}
+	>>> call_liar(bid, a_player, b_player, active_players)
+	>>> print(Record.challenge_history[-1])
+	{'Challenger': 'Bob', 'Challengee': 'Alice', 'Valid': 1, 'Invalid': 0}
 	"""
 	# Gets the challenged bid and the count of dice actually rolled
 	bid_quantity, bid_face = challenged_bid.values()

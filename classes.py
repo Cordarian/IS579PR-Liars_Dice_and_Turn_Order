@@ -82,6 +82,12 @@ class Players:
 			other (Players): Another Players instance to compare against
 
 		Returns: bool: True if self's name is earlier in the alphabet than other.name, otherwise False
+		
+		>>> from play_game import *
+		>>> a_player = Players('Alice', 5, package_strategies())
+		>>> b_player = Players('Bob', 5, package_strategies())
+		>>> a_player.__lt__(other=b_player)
+		True
 		"""
 		return self.name < other.name
 	
