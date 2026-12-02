@@ -50,7 +50,7 @@ on [Unsplash](https://unsplash.com/photos/red-and-white-dice-lot-pQyTChJwEDI?utm
    quantity of a bid, the player may bid for any die face, but the quantity can never decrease.
 	- "There are seven 5s."
 	- "Nine 4s."
-	- "Eight 1s."
+	- "Ten 1s."
 4. **Challenge:** Instead of making a new bid, a player can instead challenge the previous player by calling "Liar!"
 5. **Reveal dice:** Players total up the number of dice in play and validate the challenge. The challenge fails if there are at least as many of
    the chosen face in play as the challenged bid; the challenge succeeds if the challenged bid is higher than what's in play. The player that lost
