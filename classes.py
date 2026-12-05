@@ -312,8 +312,7 @@ class Record:
 		df = pd.DataFrame(sorted(face_totals.items()), columns=['Die face', 'Occurrence'])
 		
 		# Add occurrence rate column
-		df['Occurrence rate'] = df['Occurrence'] / face_totals.total()
-		pd.options.display.float_format = '{:.2%}'.format  # Format as percent
+		df['Occurrence rate'] = (df['Occurrence'] / face_totals.total()).apply(lambda x: '{:.2%}'.format(x))
 		
 		display(df)  # Display results
 	

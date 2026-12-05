@@ -148,19 +148,19 @@ def main():
 	for i in range(num_players):
 		if i == 0:
 			player_strategies.append(package_strategies(
-					logical_bid=True,
-					challenge_threshold=55,
-					preemptive_challenge=True,
+					logical_bid=False,
+					challenge_threshold=17,
+					preemptive_challenge=False,
 					situational_aggression=False))
 		else:
 			player_strategies.append(package_strategies(
-					logical_bid=True,
-					challenge_threshold=55,
-					preemptive_challenge=True,
+					logical_bid=False,
+					challenge_threshold=-1,
+					preemptive_challenge=False,
 					situational_aggression=False))
 	
 	GameRules(
-			randomize_order=True,
+			randomize_order=False,
 			reset_round_order=False,
 			loss_penalty='Lost die')
 	
