@@ -37,24 +37,6 @@ def initialize_players(player_count: int, dice_count: int, strategies: list):
 		Players(player_names[x], dice_count, strategies[x])
 
 
-def package_strategies(logical_bid=False, challenge_threshold=-1, preemptive_challenge=False, situational_aggression=False) -> dict:
-	"""
-	Loads provided strategies into a dictionary, using default values for unspecified strategies
-	
-	Args:
-		logical_bid (bool): Whether to use logical_bid (True) or random bidding behavior
-		challenge_threshold (int): Percent of dice the player will believe are in play (0-100), or -1 for random challenge behavior
-		preemptive_challenge (bool): Whether to use preemptive_challenge behavior
-		situational_aggression (bool): Whether to use situational_aggression behavior
-
-	Returns: dict: Dictionary of strategies
-	"""
-	return {'logical_bid'           : logical_bid,
-			'challenge_threshold'   : challenge_threshold,
-			'preemptive_challenge'  : preemptive_challenge,
-			'situational_aggression': situational_aggression}
-
-
 def reset_players(dice_count: int):
 	"""
 	Resets player variables between games
@@ -153,7 +135,10 @@ def play_tournament(game_count: int, player_count: int, dice_count: int, strateg
 		play_game(dice_count)
 
 
-if __name__ == '__main__':
+def main():
+	"""
+	Runs an example tournament, displaying a table and plot of win rates
+	"""
 	num_games = 200
 	num_players = 5
 	num_dice = 5
@@ -163,19 +148,19 @@ if __name__ == '__main__':
 	for i in range(num_players):
 		if i == 0:
 			player_strategies.append(package_strategies(
-					logical_bid=False,
-					challenge_threshold=17,
-					preemptive_challenge=False,
+					logical_bid=True,
+					challenge_threshold=55,
+					preemptive_challenge=True,
 					situational_aggression=False))
 		else:
 			player_strategies.append(package_strategies(
-					logical_bid=False,
-					challenge_threshold=-1,
-					preemptive_challenge=False,
+					logical_bid=True,
+					challenge_threshold=55,
+					preemptive_challenge=True,
 					situational_aggression=False))
 	
 	GameRules(
-			randomize_order=False,
+			randomize_order=True,
 			reset_round_order=False,
 			loss_penalty='Lost die')
 	
@@ -183,3 +168,7 @@ if __name__ == '__main__':
 	
 	Record.plot_win_rates()
 	Record.print_win_rates()
+
+
+if __name__ == '__main__':
+	main()

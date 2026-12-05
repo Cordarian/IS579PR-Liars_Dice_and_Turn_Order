@@ -83,7 +83,7 @@ class Players:
 
 		Returns: bool: True if self's name is earlier in the alphabet than other.name, otherwise False
 		
-		>>> from play_game import *
+		>>> from player_actions import package_strategies
 		>>> a_player = Players('Alice', 5, package_strategies())
 		>>> b_player = Players('Bob', 5, package_strategies())
 		>>> a_player.__lt__(other=b_player)
@@ -322,7 +322,7 @@ class Record:
 		"""
 		Adds bid to bid_history and game_log
 		Args:
-			player (Players): The player making the bid
+			player (Players): The player making the bid.
 			bid (dict): A bid in the format {'Quantity', 'Face'}
 		"""
 		# Add bid to bid_history
@@ -398,28 +398,29 @@ class Record:
 		display(df.sort_values(by='Net successful challenges', ascending=False))
 	
 	@classmethod
-	def print_win_rates(cls, silent=False):
+	def calculate_win_rates(cls):
 		"""
-		Print each player's win history
-		Args:
-			silent (bool): Whether to suppress displaying the results. Results are suppressed when running plot_optimal_threshold()
-
+		Calculate each player's win history
+		
 		Returns: DataFrame of results
 		"""
 		# Get final win tally
 		df = Record.win_history.tail(1).transpose()
-		
 		df.rename(columns={df.columns[0]: 'Wins'}, inplace=True)
 		
 		# Calculate win rate for all games played
 		game_count = df.sum().iloc[0]
 		df['Win rate'] = df['Wins'] / game_count
 		
-		# Returns or displays results
-		if silent:
-			return df.sort_index()
-		else:
-			return display(df.sort_values('Win rate', ascending=False))
+		return df.sort_index()
+	
+	@classmethod
+	def print_win_rates(cls):
+		"""
+		Print table of win rates
+		"""
+		df = Record.calculate_win_rates()
+		display(df.sort_values('Win rate', ascending=False))
 	
 	@classmethod
 	def plot_win_rates(cls):
@@ -445,7 +446,7 @@ class Record:
 			test_threshold (int): The challenge_threshold being tested for the current tournament
 		"""
 		# Get tournament win rates without printing to stdout
-		tournament_results = Record.print_win_rates(silent=True)
+		tournament_results = Record.calculate_win_rates()
 		# Save Alice's win rate in optimal_threshold_results
 		Record.optimal_threshold_results[test_threshold] = tournament_results.iat[0, 1]
 	

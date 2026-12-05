@@ -8,6 +8,24 @@ turn.
 from classes import *
 
 
+def package_strategies(logical_bid=False, challenge_threshold=-1, preemptive_challenge=False, situational_aggression=False) -> dict:
+	"""
+	Loads provided strategies into a dictionary, using default values for unspecified strategies
+
+	Args:
+		logical_bid (bool): Whether to use logical_bid (True) or random bidding behavior
+		challenge_threshold (int): Percent of dice the player will believe are in play (0-100), or -1 for random challenge behavior
+		preemptive_challenge (bool): Whether to use preemptive_challenge behavior
+		situational_aggression (bool): Whether to use situational_aggression behavior
+
+	Returns: dict: Dictionary of strategies
+	"""
+	return {'logical_bid'           : logical_bid,
+			'challenge_threshold'   : challenge_threshold,
+			'preemptive_challenge'  : preemptive_challenge,
+			'situational_aggression': situational_aggression}
+
+
 def make_opening_bid(this_player: Players, top_faces: list[int], total_dice: int, max_known_quantity: int) -> dict[str, int]:
 	"""
 	Makes the opening bid in a round.
@@ -18,6 +36,21 @@ def make_opening_bid(this_player: Players, top_faces: list[int], total_dice: int
 		max_known_quantity (int): The highest quantity of any die face(s) this_player has in their hand
 
 	Returns: dict: The player's opening bid in the format {'Quantity', 'Face'}
+	
+	>>> Players.delete_all_players() # Clears players from other doctests
+	>>> a_player = Players('Alice', 2, package_strategies())
+	>>> first_bid = make_opening_bid(a_player, top_faces=[1, 5], total_dice=2, max_known_quantity=2)
+	>>> first_bid['Quantity']
+	2
+	>>> first_bid['Face'] in [1, 2, 3, 4, 5, 6]
+	True
+	
+	>>> b_player = Players('Bob', 3, package_strategies(logical_bid=True))
+	>>> first_bid = make_opening_bid(b_player, top_faces=[1, 5], total_dice=5, max_known_quantity=2)
+	>>> first_bid['Quantity'] in [1, 2]
+	True
+	>>> first_bid['Face'] == 1
+	True
 	"""
 	# Random behavior
 	if not this_player.logical_bid:
@@ -56,6 +89,20 @@ def random_bid_increase(bid_quantity: int, bid_face: int, total_dice: int) -> di
 		total_dice (int): The total number of dice in play between all active players
 
 	Returns: dict: A bid in the format {'Quantity', 'Face'}
+	
+	# Must use increase_face
+	>>> random_bid_increase(bid_quantity=3, bid_face=5, total_dice=3)
+	{'Quantity': 3, 'Face': 6}
+
+	# Must use increase_quantity or increase_quantity_decrease_face
+	>>> increased_bid = random_bid_increase(bid_quantity=2, bid_face=6, total_dice=3)
+	>>> increased_bid['Quantity'] == 3
+	True
+	
+	# Cannot use increase_quantity_decrease_face
+	>>> increased_bid = random_bid_increase(bid_quantity=2, bid_face=1, total_dice=3)
+	>>> increased_bid['Quantity'] > 2 or increased_bid['Face'] > 1
+	True
 	"""
 	# Randomly increase the bid quantity
 	possible_quantities = [bid_quantity + 1, total_dice]
@@ -78,11 +125,15 @@ def random_bid_increase(bid_quantity: int, bid_face: int, total_dice: int) -> di
 	# Remove unavailable bid strategies from consideration
 	if bid_face == 6:
 		# If bid_face is 6, we cannot increase_face or increase_both
-		available_strategies.remove('increase_face')
-		available_strategies.remove('increase_both')
+		available_strategies = [
+			'increase_quantity',
+			'increase_quantity_decrease_face']
 	elif bid_face == 1:
 		# If bid_face is 1, we cannot increase_quantity_decrease_face
-		available_strategies.remove('increase_quantity_decrease_face')
+		available_strategies = [
+			'increase_face',
+			'increase_quantity',
+			'increase_both']
 	if bid_quantity == total_dice:
 		# If the bid_quantity cannot be increased, increase_face is the only option
 		available_strategies = ['increase_face']
@@ -114,20 +165,23 @@ def generate_bid(this_player: Players, previous_bid: dict[str, int] | None) -> d
 		dict: A bid in the format {'Quantity', 'Face'}
 		str: The string 'Liar' if no further bids are possible
 		
-	>>> from play_game import *
 	>>> Players.delete_all_players() # Clears players from other doctests
 	>>> a_player = Players('Alice', 5, package_strategies(logical_bid=True))
 	
+	# Bid cannot be increased; must call liar
 	>>> a_player.my_faces = {6: 5}
 	>>> generate_bid(a_player, {'Quantity': 5, 'Face': 6})
 	'Liar'
 	
+	# Switch to top_face, keeping quantity the same
 	>>> generate_bid(a_player, {'Quantity': 5, 'Face': 5})
 	{'Quantity': 5, 'Face': 6}
 	
+	# Increase quantity, keeping top_face
 	>>> generate_bid(a_player, {'Quantity': 4, 'Face': 6})
 	{'Quantity': 5, 'Face': 6}
 	
+	# top_face of 3 isn't a viable bid, so uses a face a_player possesses
 	>>> a_player.my_faces = {3: 4, 5:1}
 	>>> generate_bid(a_player, {'Quantity': 5, 'Face': 4})
 	{'Quantity': 5, 'Face': 5}
@@ -193,6 +247,27 @@ def consider_challenging(current_player: Players, opponents_bid: dict[str, int] 
 	Returns:
 		dict: If not challenging, returns the current player's unchanged potential bid
 		str: If challenging, the string 'Liar'
+	
+	>>> Players.delete_all_players() # Clears players from other doctests
+	>>> a_player = Players('Alice', 5, package_strategies(challenge_threshold=-1))
+	
+	# Must make opening bid
+	>>> consider_challenging(a_player, opponents_bid=None, own_bid={'Quantity': 5, 'Face': 6})
+	{'Quantity': 5, 'Face': 6}
+	
+	# Bid cannot be increased; already decided to challenge
+	>>> consider_challenging(a_player, opponents_bid={'Quantity': 25, 'Face': 6}, own_bid='Liar')
+	'Liar'
+
+	# Opponent's bid is known to be true
+	>>> a_player.my_faces = {6: 5}
+	>>> consider_challenging(a_player, opponents_bid={'Quantity': 2, 'Face': 6}, own_bid={'Quantity': 3, 'Face': 6})
+	{'Quantity': 3, 'Face': 6}
+	
+	# Randomly decides to bid or challenge
+	>>> decision = consider_challenging(a_player, opponents_bid={'Quantity': 6, 'Face': 6}, own_bid={'Quantity': 7, 'Face': 6})
+	>>> decision in [{'Quantity': 7, 'Face': 6}, 'Liar']
+	True
 	"""
 	# Cannot challenge before a bid is made
 	if opponents_bid is None:
@@ -233,7 +308,6 @@ def evaluate_bid(bid: dict[str, int], current_player: Players, own_bid=False) ->
 		dict: If not challenging, returns the bid unchanged
 		str: If challenging, returns the string 'Liar'
 		
-	>>> from play_game import *
 	>>> Players.delete_all_players() # Clears players from other doctests
 	>>> a_player = Players('Alice', 1, package_strategies(challenge_threshold=50))
 	>>> a_player.my_faces = {1: 1, 6: 0}
@@ -292,7 +366,6 @@ def adjust_aggression(believable_dice_count: int, current_player: Players, own_b
 
 	Returns: int: The adjusted believable dice count
 	
-	>>> from play_game import *
 	>>> a_player = Players('Alice', 1, package_strategies())
 	>>> b_player = Players('Bob', 3, package_strategies())
 	>>> c_player = Players('Charlie', 5, package_strategies())
@@ -331,18 +404,19 @@ def call_liar(challenged_bid: dict[str, int], previous_player: Players, current_
 		current_player (Players): The player who initiated the challenge
 		player_list (list): The active players in the game
 		
-	>>> from play_game import *
 	>>> Players.delete_all_players() # Clears players from other doctests
 	>>> a_player = Players('Alice', 5, package_strategies())
 	>>> b_player = Players('Bob', 5, package_strategies())
 	>>> active_players = [a_player, b_player]
 	>>> Players.total_faces = {1: 5, 2: 4, 3: 1}
 	
+	# Invalid challenge; Bob loses
 	>>> bid = {'Quantity': 5, 'Face': 1}
 	>>> call_liar(bid, a_player, b_player, active_players)
 	>>> print(Record.challenge_history[-1])
 	{'Challenger': 'Bob', 'Challengee': 'Alice', 'Valid': 0, 'Invalid': 1}
 	
+	# Valid challenge; Alice loses
 	>>> bid = {'Quantity': 5, 'Face': 2}
 	>>> call_liar(bid, a_player, b_player, active_players)
 	>>> print(Record.challenge_history[-1])
