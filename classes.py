@@ -296,9 +296,9 @@ class Record:
 		cls.update_game_log(name, 'rolled', dice_roll)
 	
 	@classmethod
-	def print_roll_distribution(cls):
+	def plot_roll_distribution(cls):
 		"""
-		Print roll distribution of die faces
+		Plot roll distribution of die faces
 		"""
 		face_totals = Counter()
 		
@@ -309,12 +309,28 @@ class Record:
 				face_totals[face] += quantity
 		
 		# Create DataFrame
-		df = pd.DataFrame(sorted(face_totals.items()), columns=['Die face', 'Occurrence'])
+		df = pd.DataFrame(sorted(face_totals.items()), columns=['Die face', 'Occurrence count'])
 		
 		# Add occurrence rate column
-		df['Occurrence rate'] = (df['Occurrence'] / face_totals.total()).apply(lambda x: '{:.2%}'.format(x))
+		df['Occurrence rate'] = (df['Occurrence count'] / face_totals.total()).apply(lambda x: '{:.2%}'.format(x))
 		
-		display(df)  # Display results
+		# Create bar plot
+		fig, ax = plt.subplots(layout='constrained')
+		h_bars = ax.barh(df['Die face'], df['Occurrence count'], color=['xkcd:strawberry', 'darkorange', 'gold', 'palegreen', 'deepskyblue', 'xkcd:lilac'])
+		ax.invert_yaxis()  # Invert bars to match the order of the displayed df
+		ax.bar_label(h_bars, labels=df['Occurrence rate'], label_type='center', color='black')
+		average_rate = face_totals.total() / 6
+		ax.set_xlabel('Occurrence count')
+		ax.set_ylabel('Die face')
+		ax.set_title('Die face occurrence rates')
+		
+		# Add 1/6 line
+		plt.axvline(x=average_rate, color='gray', linestyle='dashed')
+		ax.annotate('16.67%', xy=(average_rate, 6.5), xytext=(-18, -23), color='gray', textcoords='offset points')
+		
+		# Display results
+		plt.show()
+		display(df)
 	
 	@classmethod
 	def update_bid_history(cls, player: Players, bid: dict):
@@ -405,11 +421,11 @@ class Record:
 		"""
 		# Get final win tally
 		df = Record.win_history.tail(1).transpose()
-		df.rename(columns={df.columns[0]: 'Wins'}, inplace=True)
+		df.rename(columns={df.columns[0]: 'Win count'}, inplace=True)
 		
 		# Calculate win rate for all games played
 		game_count = df.sum().iloc[0]
-		df['Win rate'] = df['Wins'] / game_count
+		df['Win rate'] = df['Win count'] / game_count
 		
 		return df.sort_index()
 	
@@ -419,7 +435,9 @@ class Record:
 		Print table of win rates
 		"""
 		df = Record.calculate_win_rates()
-		display(df.sort_values('Win rate', ascending=False))
+		
+		df['Win rate'] = df['Win rate'].apply(lambda x: '{:.2%}'.format(x))
+		display(df.sort_values('Win count', ascending=False))
 	
 	@classmethod
 	def plot_win_rates(cls):
@@ -428,13 +446,22 @@ class Record:
 		"""
 		df = Record.win_history
 		
-		# Divide win totals by number of games played
-		win_rates = df.div(df.index, axis='index')
+		# Convert win totals to percent of games played
+		win_rates = df.div(df.index, axis='index') * 100
 		
 		# Plot results
-		win_rates.plot(title='Player Win Rates')
+		ax = win_rates.plot(title='Player Win Rates', color=['xkcd:strawberry', 'gold', 'palegreen', 'deepskyblue', 'xkcd:lilac'])
+		ax.set_yticks(np.arange(0, 100.1, 20))
 		plt.xlabel('Number of Games')
-		plt.ylabel('Win Rate')
+		plt.ylabel('Win Rate (%)')
+		
+		# Add final value annotations. Ref: https://www.geeksforgeeks.org/data-visualization/annotating-the-end-of-lines-using-python-and-matplotlib/
+		for line, player in zip(ax.lines, win_rates):
+			final_value = '{:.2%}'.format(win_rates[player].iat[-1] / 100)
+			y = line.get_ydata()[-1]
+			ax.annotate(final_value, xy=(1, y), xytext=(6, 0), color=line.get_color(), xycoords=ax.get_yaxis_transform(), textcoords='offset points',
+						va='top')
+		
 		plt.show()
 	
 	@classmethod
@@ -446,6 +473,7 @@ class Record:
 		"""
 		# Get tournament win rates without printing to stdout
 		tournament_results = Record.calculate_win_rates()
+		
 		# Save Alice's win rate in optimal_threshold_results
 		Record.optimal_threshold_results[test_threshold] = tournament_results.iat[0, 1]
 	
@@ -454,22 +482,20 @@ class Record:
 		"""
 		Plots and displays optimal challenge threshold results for multiple tournaments.
 		"""
-		# Unpack results into two tuples
-		# Ref: https://stackoverflow.com/questions/37266341/plotting-a-python-dict-in-order-of-key-values
-		test_percent, win_rate = zip(*Record.optimal_threshold_results.items())
+		threshold_df = pd.DataFrame(Record.optimal_threshold_results.items(), columns=['Challenge threshold (%)', 'Win rate (%)'])
+		threshold_df = threshold_df.sort_values(by='Win rate (%)', ascending=False)
+		threshold_df['Win rate (%)'] *= 100  # Format as percent
 		
 		# Plot results
-		plt.plot(test_percent, win_rate)
-		ax = plt.gca()
+		fig, ax = plt.subplots()
+		ax.stem(threshold_df['Challenge threshold (%)'], threshold_df['Win rate (%)'], linefmt='xkcd:violet', markerfmt='D', basefmt='black')
 		ax.set_ylim(0, 1)
 		plt.xticks((np.arange(0, 101, 10)))
+		plt.yticks((np.arange(0, 101, 20)))
 		plt.title('Threshold Optimization Results')
 		plt.xlabel('Challenge Threshold (%)')
-		plt.ylabel('Win Rate')
+		plt.ylabel('Win Rate (%)')
 		plt.show()
 		
 		# Display results
-		threshold_df = pd.DataFrame(Record.optimal_threshold_results.items(), columns=['Challenge threshold', 'Win rate'])
-		threshold_df = threshold_df.sort_values(by='Win rate', ascending=False)
-		threshold_df['Challenge threshold'] = threshold_df['Challenge threshold'].astype(str) + '%'  # Add percent sign
 		display(threshold_df)
