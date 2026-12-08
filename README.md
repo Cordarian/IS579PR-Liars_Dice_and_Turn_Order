@@ -45,8 +45,6 @@ project seeks to refine and expand upon those strategies and reanalyze the effec
   * [References](#references)
 <!-- TOC -->
 
----
-
 ![Dice rolling graphic](/Graphics/Dice_header.png)
 Photo by [Robert Stump](https://unsplash.com/@stumpie10?utm_source=unsplash&amp;utm_medium=referral&amp;utm_content=creditCopyText)
 on [Unsplash](https://unsplash.com/photos/red-and-white-dice-lot-pQyTChJwEDI?utm_source=unsplash&amp;utm_medium=referral&amp;utm_content=creditCopyText")
@@ -87,8 +85,6 @@ on [Unsplash](https://unsplash.com/photos/red-and-white-dice-lot-pQyTChJwEDI?utm
 - **Situational Aggression:** Playing more aggressively or defensively as players lose dice may help take advantage of the unequal knowledge of the
   game state. Players with more dice than their opponent can risk higher bids, and players with fewer dice could play more safely to avoid unsafe
   challenges.
-
----
 
 ## Validation
 
@@ -137,8 +133,6 @@ From this point forward, players no longer take their turns in alphabetical orde
 
 ![Line graph of win rates with randomized turn order. All players win around 20% of games.](/Graphics/Randomized_control.png)
 
----
-
 ## Player Strategies
 
 ### S1. Logical Bidding
@@ -153,8 +147,6 @@ logical bidding than her opponents.
 
 As play strategies are confirmed to be advantageous, they will generally be used later by all players when testing new strategies to ensure that
 different strategies do not conflict with each other.
-
----
 
 ### S2. Challenge Threshold
 
@@ -183,8 +175,6 @@ optimal challenge threshold here is around 70%, producing an 85% win rate, altho
 
 ![Stem graph of win rates at different challenge thresholds. Win rate rises sharply from around 15-25% before leveling off.](/Graphics/Optimal_threshold_logical.png)
 
----
-
 ### S3. Preemptive Challenging
 
 If a player has decided not to challenge a previous bid, they may be forced to make a bid that they themselves would not believe. The preemptive
@@ -206,8 +196,6 @@ However, when playing against a suboptimal challenge threshold, preemptive chall
 Note: The choice of 17% as a suboptimal challenge threshold is used here, as it represents a belief that dice are rolled with perfect numerical
 distribution, with each die face accounting for 1/6 of the dice in play.
 
----
-
 ### S4. Situational Aggression
 
 As the game progresses, players lose dice at different rates, leading to unequal knowledge of the game state. In these cases, situational
@@ -220,8 +208,6 @@ aggression never conferred any significant advantage, and was often slightly det
 
 ![Line graph of win rates. Alice wins 21.95% of games, with other players each winning 18-20%.](/Graphics/Situational_aggression.png)
 
----
-
 ## Revisiting Turn Order Advantage
 
 With more complex play strategies now developed, the question of turn order advantage can be retested under non-random conditions. All players will
@@ -233,8 +219,6 @@ Tested with these strategies, the advantage provided by turn order shrunk drasti
 14%, down from some 80% in the initial random trials, both using the lost dice challenge penalty. The win rate distribution has also mostly inverted,
 with
 players who take their turns earlier in the round winning more frequently.
-
----
 
 ## Game Variation: Losing Player Bids First
 
@@ -252,8 +236,6 @@ And when the previously developed complex player strategies are used in this gam
 
 ![Line graph of win rates. Players are all but even around 20%, showing no clear stratifcation.](/Graphics/Game_variation_complex.png)
 
----
-
 ## Conclusion
 
 These findings suggest that the advantage offered by turn order is not inherent in the game itself, but largely an artifact of random player behavior
@@ -266,9 +248,6 @@ While the complex strategies developed in this project are shown to help reduce 
 the strategies employed by real players in actual gameplay. The normally core game elements of bluffing and deception also cannot be readily
 replicated by
 strict, algorithmic processes. As such, it is debatable whether these findings can be extrapolated to real-world scenarios.
-
-
----
 
 ## References
 
