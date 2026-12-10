@@ -12,7 +12,9 @@ loses the round.
 [Previous work by Lin & Liang](https://github.com/Yena830/Liars_dice_IS597PR) showed that player order had a strong effect on win probabilities.
 Their First Caller Advantage experiment found that in a five-player game, the person to go last in the round actually has the greatest advantage,
 with the first player generally placing second overall. However, this experiment was only tested using random player behavior, not with the more
-advanced strategies (Preferred Dice Bid, Optimal Challenge Threshold, Conservative Bid Increase, etc.) developed later in that project. This
+advanced strategies (Preferred Dice Bid, Optimal Challenge Threshold, Conservative Bid Increase, etc.) developed later in that project. As such,
+it remains unclear whether this advantage is inherent in the game itself, or a result of the specific implementation of random behaviors the team
+employed. This
 project seeks to refine and expand upon those strategies and reanalyze the effect of player position with more complex, human-like player behaviors.
 
 **Contents**
@@ -210,7 +212,9 @@ aggression never conferred any significant advantage, and was often slightly det
 
 ## Revisiting Turn Order Advantage
 
-With more complex play strategies now developed, the question of turn order advantage can be retested under non-random conditions. All players will
+With more complex play strategies now developed, the question of turn order advantage can be retested under more complex player behavior.
+All
+players will
 employ all developed strategies.
 
 ![Line graph of win rates. Players are clustered around 20%, although still showing some stratifcation.](/Graphics/Turn_order_advantage.png)
@@ -251,4 +255,9 @@ strict, algorithmic processes. As such, it is debatable whether these findings c
 
 ## References
 
-Lin, Y., & Lian, J. (2024). Liars_dice_IS597PR. GitHub. https://github.com/Yena830/Liars_dice_IS597PR 
+- Lin, Y., & Liang, J. (2024). Liars_dice_IS597PR. GitHub. https://github.com/Yena830/Liars_dice_IS597PR
+
+- Mehta, L. (2024, July 29). Annotating the end of lines using Python and Matplotlib. GeeksforGeeks.
+  https://www.geeksforgeeks.org/data-visualization/annotating-the-end-of-lines-using-python-and-matplotlib/
+
+- venkateshk1220. (2025a). Sort python dictionary by value. GeeksforGeeks. https://www.geeksforgeeks.org/python/sort-python-dictionary-by-value/ 
